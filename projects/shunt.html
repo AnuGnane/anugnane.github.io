@@ -24,7 +24,7 @@
     <p class="crumb"><a href="../">Anu Gnana</a></p>
     <h1>Shunt</h1>
     <p class="lede">A native iPhone block sliding puzzle in the Color Block Jam and Block Out family, with one twist: the board is turn based. Drag polyomino blocks out through gates of their own colour, and every move you make advances the board one tick. 61 chapters and 3,050 levels, every one checked by a solver. No lives, no ads, no purchases. Built for one person first, the App Store second.</p>
-    <p class="muted">Version 1.0, as Shunt: Block Puzzle, was submitted to App Review on 17 November 2026 and is waiting for review. Free, for iPhone. The repo is private.</p>
+    <p class="muted">Version 1.0 is <a href="https://apps.apple.com/gb/app/shunt-block-puzzle/id6835608336">on the App Store</a> as Shunt: Block Puzzle, free, for iPhone, and version 1.1 is in App Review. The repo is private.</p>
 
     <figure class="hero hero-phone hero-shunt">
       <div class="frame">
@@ -56,7 +56,14 @@
     <h2>Two engines</h2>
     <p>The rules exist twice: a Python reference that is the rulebook, and the Swift engine the app plays. Every rule change lands in Python first, with a level that exercises it, then in Swift. Python replays every stored solution and re-solves every level to confirm the pars agree, and anything the two disagree on fails the pipeline. Off the solved paths too, seeded random play is written out by the Python rulebook, every legal move set and state along the way, and the Swift engine replays it step for step.</p>
 
-    <p class="links"><a href="../shunt/support.html">Support</a><a href="../shunt/privacy.html">Privacy</a></p>
+    <h2>The iPhone Duo</h2>
+    <p>Version 1.1, submitted to App Review on 30 November 2026, adds layouts for the foldable iPhone Duo. Which layout to use is decided from the space the app is given, never from the device model. On the open inner screen the board fills the height, with the stats and controls in a side panel; a “Controls on the left” setting is there for left-handed play, and menus go to two columns when the screen is wide. A game in progress survives folding and unfolding. The work was built and checked on the iPhone Duo simulator only, with no physical device, and the test run stood at 1,175 passing when it merged.</p>
+    <figure>
+      <img src="../img/shunt-duo.webp" width="1400" height="985" loading="lazy" alt="Shunt's Daily #36 on the open inner screen of the iPhone Duo: the board of coloured blocks, with each colour's gate on the walls, fills the height on the left, and a side panel on the right shows moves, par and blocks above two control buttons">
+      <figcaption>A Daily in play on the open iPhone Duo, captured from the simulator.</figcaption>
+    </figure>
+
+    <p class="links"><a class="button" href="https://apps.apple.com/gb/app/shunt-block-puzzle/id6835608336">App Store</a><a href="../shunt/support.html">Support</a><a href="../shunt/privacy.html">Privacy</a></p>
 
     <footer>
       <p>From the project's spec, design and generator notes, and its App Store description.</p>
