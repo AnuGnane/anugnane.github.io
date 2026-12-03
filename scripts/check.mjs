@@ -1,6 +1,8 @@
 // The gate (HOLIDAY.md): every internal link and image (src, srcset and the og:image and
 // twitter:image share picture) resolves, a page with og:image has a matching twitter:image,
-// and every page has a <title> and a lang. Node only, no packages.
+// and every page has a <title> and a lang. A canonical link resolves and matches og:url,
+// every JSON-LD block parses, sitemap.xml lists every page but 404.html and nothing that
+// does not resolve, and robots.txt points to it. Node only, no packages.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +30,7 @@ function resolves(from, ref) {
   return true;
 }
 
+const site = "https://anugnane.github.io/";
 const problems = [];
 let refs = 0;
 const files = pages(root);
@@ -46,6 +49,18 @@ for (const file of files) {
   // The share image is an absolute URL on this site, so check it as the root-relative path.
   for (const [, prop, url] of html.matchAll(/<meta\s+(?:property|name)="((?:og|twitter):image)"\s+content="https:\/\/anugnane\.github\.io(\/[^"]*)"/gi))
     found.push([prop, url]);
+  // The canonical URL is absolute too: it resolves, and says the same as og:url.
+  const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i)?.[1];
+  if (canonical !== undefined) {
+    if (!canonical.startsWith(site)) problems.push(`${rel}: canonical "${canonical}" is not on ${site}`);
+    else found.push(["canonical", canonical.slice(site.length - 1)]);
+    const ogUrl = html.match(/<meta\s+property="og:url"\s+content="([^"]*)"/i)?.[1];
+    if (ogUrl !== undefined && ogUrl !== canonical) problems.push(`${rel}: canonical "${canonical}" differs from og:url "${ogUrl}"`);
+  }
+  // Structured data for search engines has to be valid JSON to count at all.
+  for (const [, json] of html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+    try { JSON.parse(json); } catch (e) { problems.push(`${rel}: JSON-LD does not parse (${e.message})`); }
+  }
   // A page with a share image names the same picture for X (twitter:image) as for og:image.
   const metaContent = (prop) =>
     html.match(new RegExp(`<meta\\s+(?:property|name)="${prop}"\\s+content="([^"]*)"`, "i"))?.[1];
@@ -60,6 +75,28 @@ for (const file of files) {
     if (!resolves(file, ref)) problems.push(`${rel}: ${attr}="${ref}" does not resolve`);
   }
 }
+
+// sitemap.xml lists every page by its public URL (a folder's index.html as the folder),
+// except 404.html, which is no page of its own; every URL in it resolves.
+const urlOf = (rel) => site + rel.split("\\").join("/").replace(/(^|\/)index\.html$/, "$1");
+const sitemapPath = join(root, "sitemap.xml");
+if (!existsSync(sitemapPath)) problems.push("sitemap.xml: missing");
+else {
+  const locs = [...readFileSync(sitemapPath, "utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].trim());
+  for (const loc of locs) {
+    refs++;
+    if (!loc.startsWith(site) || !resolves(sitemapPath, "/" + loc.slice(site.length)))
+      problems.push(`sitemap.xml: ${loc} does not resolve`);
+  }
+  for (const file of files) {
+    const rel = relative(root, file);
+    if (rel === "404.html") continue;
+    if (!locs.includes(urlOf(rel))) problems.push(`sitemap.xml: ${urlOf(rel)} (${rel}) is not listed`);
+  }
+}
+const robots = join(root, "robots.txt");
+if (!existsSync(robots) || !readFileSync(robots, "utf8").includes(`Sitemap: ${site}sitemap.xml`))
+  problems.push(`robots.txt: missing, or no "Sitemap: ${site}sitemap.xml" line`);
 
 for (const p of problems) console.error(p);
 const line = `check: ${files.length} pages, ${refs} internal links and images, ${problems.length} problems`;
