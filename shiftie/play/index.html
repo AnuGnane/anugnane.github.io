@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Play Shiftie — today's word slide puzzle</title>
+  <meta name="description" content="Slide the rows and columns until the words line up. A new word puzzle every day, free in your browser, with no account and no adverts.">
+  <meta name="apple-itunes-app" content="app-id=6783500341">
+  <meta name="theme-color" content="#f7f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shiftie">
+  <meta property="og:title" content="Play Shiftie — today's word slide puzzle">
+  <meta property="og:description" content="Slide the rows and columns until the words line up. A new word puzzle every day, free in your browser, with no account and no adverts.">
+  <meta property="og:url" content="https://anugnane.github.io/shiftie/play/">
+  <meta property="og:image" content="https://anugnane.github.io/img/share-shiftie.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shiftie, beside a screenshot of a board in play">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://anugnane.github.io/img/share-shiftie.jpg">
+  <link rel="canonical" href="https://anugnane.github.io/shiftie/play/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="game.js">
+  <link rel="modulepreload" href="engine.js">
+  <link rel="modulepreload" href="words.js">
+  <link rel="stylesheet" href="play.css">
+  <script type="module" src="play.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Shiftie</h1>
+    <p id="title"></p>
+  </header>
+  <noscript><p>This puzzle needs JavaScript. Shiftie is also a <a href="https://apps.apple.com/gb/app/shiftie/id6783500341">free iPhone app</a>.</p></noscript>
+
+  <main id="game" hidden>
+    <nav id="sizes" aria-label="Board size"></nav>
+    <div id="intro">
+      <p id="notice" hidden></p>
+      <p id="how">Drag a row or column. Letters wrap round. <span>Or tap a tile and use the arrows.</span></p>
+      <p id="open-app" hidden>Have the app? <a>Open it there</a></p>
+    </div>
+    <ul id="words" aria-label="Words to find"></ul>
+    <div id="board" role="grid" aria-label="Letters" aria-describedby="keys-help"></div>
+    <p id="keys-help" class="spoken">Arrow keys pick a tile. Shift with an arrow slides its row or column. Z undoes.</p>
+
+    <div id="controls">
+      <dl>
+        <div><dt>Moves</dt><dd id="moves"></dd></div>
+        <div><dt>Par</dt><dd id="par"></dd></div>
+      </dl>
+      <div id="keys">
+        <button type="button" id="undo">Undo</button>
+        <button type="button" data-axis="row" data-offset="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4m5-5-5 5 5 5"/></svg></button>
+        <button type="button" data-axis="row" data-offset="1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+        <button type="button" data-axis="column" data-offset="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M5 9l5-5 5 5"/></svg></button>
+        <button type="button" data-axis="column" data-offset="1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></button>
+      </div>
+    </div>
+
+    <section id="result" aria-labelledby="solved" hidden>
+      <h2 id="solved" tabindex="-1"></h2>
+      <p id="verdict"></p>
+      <button type="button" id="share">Share result</button>
+      <p id="shared" role="status"></p>
+      <textarea id="copy" readonly rows="3" aria-label="Your result, to copy" hidden></textarea>
+      <p id="next"></p>
+      <p id="countdown"></p>
+      <div class="app">
+        <p>The iPhone app adds an archive to play any time, daily streaks and boards made from your own words. Free, with no adverts.</p>
+        <p><a href="https://apps.apple.com/gb/app/shiftie/id6783500341">Get Shiftie on the App Store</a></p>
+      </div>
+    </section>
+    <p id="live" class="spoken" role="status"></p>
+  </main>
+
+  <footer><a href="../">About Shiftie</a> <a href="../support.html">Support</a> <a href="../privacy.html">Privacy</a></footer>
+</body>
+</html>
