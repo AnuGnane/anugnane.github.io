@@ -2,10 +2,12 @@
 // twitter:image share picture) resolves, a page with og:image has a matching twitter:image,
 // and every page has a <title> and a lang. A canonical link resolves and matches og:url,
 // every JSON-LD block parses, sitemap.xml lists every page but 404.html and nothing that
-// does not resolve, and robots.txt points to it. Node only, no packages.
+// does not resolve, and robots.txt points to it. The browser Shiftie's boards are still the
+// app's (scripts/shiftie-boards.mjs). Node only, no packages.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CHECKSUM, checksum } from "./shiftie-boards.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skip = new Set([".git", "node_modules"]);
@@ -97,6 +99,9 @@ else {
 const robots = join(root, "robots.txt");
 if (!existsSync(robots) || !readFileSync(robots, "utf8").includes(`Sitemap: ${site}sitemap.xml`))
   problems.push(`robots.txt: missing, or no "Sitemap: ${site}sitemap.xml" line`);
+
+if (checksum() !== CHECKSUM)
+  problems.push("shiftie/play: the boards no longer match the app's; run scripts/shiftie-boards.mjs");
 
 for (const p of problems) console.error(p);
 const line = `check: ${files.length} pages, ${refs} internal links and images, ${problems.length} problems`;
