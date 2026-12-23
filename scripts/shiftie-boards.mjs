@@ -127,7 +127,11 @@ function prove(game) {
     const boards = ours.filter((l) => /^\d{8} \d/.test(l));
     compare("the app repo's Python", run("python3", ["-B", "-c", PYTHON, game]), boards);
     console.log(`${DAYS} days from ${START}, sizes ${SIZES.join(", ")}, ${CUSTOM.length} custom puzzles, ${words.length} words`);
-    console.log(`checksum ${checksum()}${checksum() === CHECKSUM ? " (as recorded)" : " (CHECKSUM needs updating)"}`);
+    // The checksum is of this site's own boards, so it can equal CHECKSUM while the app's differ.
+    const state = process.exitCode
+      ? " (this site's boards only: the app's differ, see above)"
+      : checksum() === CHECKSUM ? " (as recorded)" : " (CHECKSUM needs updating)";
+    console.log(`checksum ${checksum()}${state}`);
   } finally {
     rmSync(temp, { recursive: true });
   }
